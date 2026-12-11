@@ -184,6 +184,7 @@ def attn_forward_stage1_persistent_unified(
     scale,
     T,
     T_BUFFER,  # Stride parameter
+    V_BATCH_STRIDE,
     NTB,
     NTBS,
     th_in,
@@ -437,7 +438,7 @@ def attn_forward_stage1_persistent_unified(
                 v_offs = tl.arange(0, V)
                 v_ptrs = (
                     v
-                    + pid_b * (T_BUFFER * HKV * V)
+                    + pid_b * V_BATCH_STRIDE
                     + (offs_t_sb[:, None] * (HKV * V))
                     + (pid_hkv * V)
                     + v_offs[None, :]
@@ -875,6 +876,7 @@ def attn_forward_decode_quantized(
             scale,
             T_valid,
             T_buffer,
+            v.stride(0),
             NTB,
             NTBS,
             threshold_buf,
