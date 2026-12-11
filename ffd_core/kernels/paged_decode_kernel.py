@@ -1062,6 +1062,7 @@ class CUDAGraphDecodeRunnerQ2FP8Unified:
                 num_stages_s1=self._num_stages_s1,
                 current_len=self._static_current_len,
                 force_compute_threshold=not self._use_ext_th,
+                seq_len=kwargs.get("seq_len"),
             )
         torch.cuda.synchronize(self._device)
 
@@ -1091,6 +1092,7 @@ class CUDAGraphDecodeRunnerQ2FP8Unified:
                 num_stages_s1=self._num_stages_s1,
                 current_len=self._static_current_len,
                 force_compute_threshold=not self._use_ext_th,
+                seq_len=kwargs.get("seq_len"),
             )
 
     @property
