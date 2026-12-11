@@ -39,9 +39,6 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
-[project.urls]
-Repository = "https://github.com/qluoluo/faster-flash-decoding"
-
 dependencies = [
     "numpy>=1.26",
     "sentencepiece>=0.2.1",
@@ -50,6 +47,9 @@ dependencies = [
     "transformers==4.57.3",
     "triton>=3.4",
 ]
+
+[project.urls]
+Repository = "https://github.com/qluoluo/faster-flash-decoding"
 
 [project.optional-dependencies]
 flash-attn = ["flash-attn==2.8.3"]
