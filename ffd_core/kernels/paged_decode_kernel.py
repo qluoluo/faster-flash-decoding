@@ -184,6 +184,7 @@ def attn_forward_stage1_persistent_unified(
     scale,
     T,
     T_BUFFER,  # Stride parameter
+    V_BATCH_STRIDE,
     NTB,
     NTBS,
     th_in,
@@ -250,7 +251,7 @@ def attn_forward_stage1_persistent_unified(
     q_zero_sum = tl.zeros([BM_DOT], tl.float32)
     offs_k_base = tl.arange(0, BK)
 
-    blocks_per_split = (NTB + NUM_SPLITS - 1) // NUM_SPLITS
+    blocks_per_split = tl.cdiv(NTB, tl.num_programs(0))
     start_tb = pid_split * blocks_per_split
     end_tb = min(NTB, start_tb + blocks_per_split)
 
@@ -437,7 +438,7 @@ def attn_forward_stage1_persistent_unified(
                 v_offs = tl.arange(0, V)
                 v_ptrs = (
                     v
-                    + pid_b * (T_BUFFER * HKV * V)
+                    + pid_b * V_BATCH_STRIDE
                     + (offs_t_sb[:, None] * (HKV * V))
                     + (pid_hkv * V)
                     + v_offs[None, :]
@@ -875,6 +876,7 @@ def attn_forward_decode_quantized(
             scale,
             T_valid,
             T_buffer,
+            v.stride(0),
             NTB,
             NTBS,
             threshold_buf,
@@ -1062,6 +1064,7 @@ class CUDAGraphDecodeRunnerQ2FP8Unified:
                 num_stages_s1=self._num_stages_s1,
                 current_len=self._static_current_len,
                 force_compute_threshold=not self._use_ext_th,
+                seq_len=kwargs.get("seq_len"),
             )
         torch.cuda.synchronize(self._device)
 
@@ -1091,6 +1094,7 @@ class CUDAGraphDecodeRunnerQ2FP8Unified:
                 num_stages_s1=self._num_stages_s1,
                 current_len=self._static_current_len,
                 force_compute_threshold=not self._use_ext_th,
+                seq_len=kwargs.get("seq_len"),
             )
 
     @property

@@ -84,7 +84,7 @@ def flash_attn_reference(q, k, v, scale, n_rep):
     k_expanded = repeat_kv(k, n_rep)
     v_expanded = repeat_kv(v, n_rep)
     out = torch.nn.functional.scaled_dot_product_attention(
-        q, k_expanded, v_expanded, attn_mask=None, dropout_p=0.0, is_causal=True,
+        q, k_expanded, v_expanded, attn_mask=None, dropout_p=0.0, is_causal=False,
     )
     return out
 

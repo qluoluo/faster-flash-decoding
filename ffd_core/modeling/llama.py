@@ -73,17 +73,24 @@ except ImportError:
 try:
     from flash_attn import flash_attn_func
 except ImportError:
+    from torch.nn.attention.bias import causal_lower_right
+
     def flash_attn_func(query, key, value, causal=True, **kwargs):
         q = query.transpose(1, 2)
         k = key.transpose(1, 2)
         v = value.transpose(1, 2)
+        groups = q.size(1) // k.size(1)
+        q_len, kv_len = q.size(2), k.size(2)
+        mask = None
+        if causal and q_len > 1 and q_len != kv_len:
+            mask = causal_lower_right(q_len, kv_len)
         out = torch.nn.functional.scaled_dot_product_attention(
             q,
-            k,
-            v,
-            attn_mask=None,
+            repeat_kv(k, groups),
+            repeat_kv(v, groups),
+            attn_mask=mask,
             dropout_p=0.0,
-            is_causal=causal,
+            is_causal=causal and q_len == kv_len,
         )
         return out.transpose(1, 2)
 
