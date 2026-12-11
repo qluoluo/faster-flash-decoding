@@ -251,7 +251,7 @@ def attn_forward_stage1_persistent_unified(
     q_zero_sum = tl.zeros([BM_DOT], tl.float32)
     offs_k_base = tl.arange(0, BK)
 
-    blocks_per_split = (NTB + NUM_SPLITS - 1) // NUM_SPLITS
+    blocks_per_split = tl.cdiv(NTB, tl.num_programs(0))
     start_tb = pid_split * blocks_per_split
     end_tb = min(NTB, start_tb + blocks_per_split)
 
